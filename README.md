@@ -321,3 +321,7 @@ build/Swoop.app/Contents/MacOS/Swoop --buddy-sheet ~/Desktop/buddy.png
 | `Sources/Swoop/Speech.swift`, `Support.swift` | Push-to-talk with mic level, config, Keychain, usage, spoken replies |
 | `Sources/Swoop/MCP.swift` | MCP stdio relay, app-side socket server, tool handlers |
 | `Sources/Swoop/Diagnostics.swift`, `Bench.swift` | Self-test app, benchmark, expression sheet |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
