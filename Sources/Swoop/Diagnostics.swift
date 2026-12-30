@@ -260,7 +260,7 @@ enum Diagnostics {
         } else if args.contains("--export-logs") {
             // The Diagnostics export, end to end: a test line with a made-up key (must come out blanked), then the zip.
             DebugLog.enabled = true
-            DebugLog.note("test", "export check, made-up key gsk_TESTtestTESTtest1234 should be blanked")
+            DebugLog.note("test", "export check, made-up key " + "gsk_" + String(repeating: "TEST", count: 5) + " should be blanked")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 let z = LogExport.export(app: app, screenshot: false)
                 try? (z?.path ?? "failed").write(to: DebugLog.folder.appendingPathComponent("export-test.txt"), atomically: true, encoding: .utf8)

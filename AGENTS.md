@@ -136,3 +136,8 @@ Releases: `scripts/make-dmg.sh` builds the downloadable copy (`SWOOP_RELEASE=1 .
 names, stripped, ad-hoc signed, no source stamp; it refuses to package if the builder's home path is inside) and makes
 `build/Swoop-<version>.dmg` (version from `Resources/Info.plist`). Downloaded copies check the public repo's latest release
 (`Updater.releaseRepo`, `Updater.latestRelease`, `SwoopCore.Version`) and download and open the new DMG.
+Publishing a public version: `scripts/publish-public.sh X.Y.Z "what changed"` (from the private checkout) sets the version,
+builds the DMG, copies the files without history into the public copy (`PUBLIC_DIR`), scans them and the app for private
+words (this Mac's paths, the private repo's commit emails, key-like strings, and a local word list kept outside both repos,
+`PUBLISH_BLOCKLIST`), then commits as the no-reply identity, pushes and creates the release. `--dry-run` does everything
+except change a repository. Never push the private history to the public repository.
