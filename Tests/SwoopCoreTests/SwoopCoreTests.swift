@@ -1123,3 +1123,55 @@ func parser() -> InstantParser {
         #expect(!Version.newer("v0.0.9", than: "0.1.0"))
     }
 }
+
+@Suite struct SkillTests {
+    let figma = """
+    ---
+    name: Draw a rectangle in Figma
+    when: draw a rectangle in figma, add a box in figma
+    app: Figma
+    ---
+    Make sure a design file is open first.
+
+    1. open Figma
+    2. If you see "New design file": click New design file
+    3. draw a rectangle {size}
+    """
+
+    @Test func readsAFile() throws {
+        let s = try #require(Skill.parse(figma, file: "rect.md"))
+        #expect(s.name == "Draw a rectangle in Figma")
+        #expect(s.app == "Figma")
+        #expect(s.steps.count == 3 && s.steps[0] == "open Figma")
+        #expect(s.phrases.contains("add a box in figma"))
+        #expect(s.notes.contains("design file"))
+    }
+
+    @Test func readsAPlainFileWithAHeading() throws {
+        let s = try #require(Skill.parse("# Clear my desktop\nWhen: tidy my desktop, clean up the desktop\n- open Finder\n- tidy the desktop", file: "d.md"))
+        #expect(s.name == "Clear my desktop" && s.steps == ["open Finder", "tidy the desktop"])
+        #expect(Skill.parse("# Nothing to do here\nJust notes.", file: "n.md") == nil)
+    }
+
+    @Test func matchesWhatPeopleSay() throws {
+        let s = try #require(Skill.parse(figma, file: "rect.md"))
+        #expect(SkillBook.match([s], "hey swoop can you please draw a rectangle on Figma 300 by 200") == s)
+        #expect(SkillBook.match([s], "make a rectangle in figma") == s)
+        #expect(SkillBook.match([s], "draw a rectangle", frontApp: "Figma") == s)
+        #expect(SkillBook.match([s], "draw a rectangle") == nil)
+        #expect(SkillBook.match([s], "draw a circle in figma") == nil)
+        #expect(SkillBook.match([s], "open youtube") == nil)
+    }
+
+    @Test func fillsTheSize() throws {
+        let s = try #require(Skill.parse(figma, file: "rect.md"))
+        #expect(SkillBook.steps(s, for: "draw a rectangle in figma 300 by 200").last == "draw a rectangle 300x200")
+        #expect(SkillBook.steps(s, for: "draw a rectangle in figma").last == "draw a rectangle")
+    }
+
+    @Test func readsConditions() {
+        let c = SkillBook.condition("If you see \"New design file\": click New design file")
+        #expect(c?.needle == "New design file" && c?.step == "click New design file")
+        #expect(SkillBook.condition("click New design file") == nil)
+    }
+}

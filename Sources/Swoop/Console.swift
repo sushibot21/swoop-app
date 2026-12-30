@@ -37,7 +37,7 @@ final class ConsoleWindow {
 }
 
 enum ConsoleSection: String, CaseIterable, Identifiable {
-    case overview = "Overview", keys = "API keys", permissions = "Permissions", models = "Models", behaviour = "Behaviour", updates = "Updates",
+    case overview = "Overview", keys = "API keys", permissions = "Permissions", models = "Models", behaviour = "Behaviour", skills = "Skills", updates = "Updates",
          diagnostics = "Diagnostics"
     var id: String { rawValue }
     var tint: Color {
@@ -47,6 +47,7 @@ enum ConsoleSection: String, CaseIterable, Identifiable {
         case .permissions: return Color(red: 0.95, green: 0.4, blue: 0.5)
         case .models: return Color(red: 0.3, green: 0.5, blue: 0.95)
         case .behaviour: return Color(red: 0.2, green: 0.68, blue: 0.5)
+        case .skills: return Color(red: 0.95, green: 0.55, blue: 0.2)
         case .updates: return Color(red: 0.6, green: 0.4, blue: 0.9)
         case .diagnostics: return Color(red: 0.35, green: 0.45, blue: 0.6)
         }
@@ -58,6 +59,7 @@ enum ConsoleSection: String, CaseIterable, Identifiable {
         case .permissions: return "hand.raised"
         case .models: return "cpu"
         case .behaviour: return "slider.horizontal.3"
+        case .skills: return "book.closed.fill"
         case .updates: return "arrow.down.circle"
         case .diagnostics: return "stethoscope"
         }
@@ -164,6 +166,7 @@ struct ConsoleView: View {
                         case .permissions: PermissionsPane(model: model)
                         case .models: ModelsPane(model: model)
                         case .behaviour: BehaviourPane(model: model)
+                        case .skills: SkillsPane(model: model)
                         case .updates: UpdatesPane(model: model)
                         case .diagnostics: DiagnosticsPane(model: model)
                         }
@@ -466,6 +469,10 @@ private struct BehaviourPane: View {
                 Segments(options: [("fast", "Fast"), ("balanced", "Balanced"), ("deliberate", "Deliberate")],
                          value: Binding(get: { model.config.pace }, set: { model.set(\.pace, $0) }))
             }
+            Field("On calls", "Everything: no \u{201C}Swoop\u{201D} needed; what the other person says is ignored") {
+                Segments(options: [("everything", "Everything I say"), ("name", "After \u{201C}Swoop\u{201D}")],
+                         value: Binding(get: { model.config.callListening }, set: { model.set(\.callListening, $0) }))
+            }
         }
         Card {
             Switch("Act like a person (Spotlight for apps, click what you see)", isOn: Binding(get: { model.config.actLikeAPerson }, set: { model.set(\.actLikeAPerson, $0) }))
@@ -549,6 +556,16 @@ enum UISheet {
             host.cacheDisplay(in: host.bounds, to: rep)
             try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
         }
+        SkillLibrary.shared.reload()
+        // Sample lines for the live log, so its render shows what it looks like in use.
+        let live = LiveLog.shared
+        live.add(.hearing, "draw a rectangle in figma three hundred by")
+        live.add(.heard, "draw a rectangle in figma 300 by 200")
+        live.add(.request, "handsfree: draw a rectangle in figma 300 by 200")
+        live.add(.skill, "Draw a rectangle in Figma: open Figma \u{2192} If you see \u{201C}New design file\u{201D}: click New design file \u{2192} draw a rectangle 300x200")
+        live.add(.did, "\u{201C}draw a rectangle in figma 300 by 200\u{201D} \u{2192} skill: Skill: Draw a rectangle in Figma \u{00B7} 2.1 s")
+        live.add(.ignored, "the caller\u{2019}s voice (82% of the phrase): \u{201C}can you share the deck\u{201D}")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         for s in ConsoleSection.allCases {
             let m = ConsoleModel(app: app)
             m.section = s
@@ -603,6 +620,7 @@ private struct DiagnosticsPane: View {
     @ObservedObject var model: ConsoleModel
     var body: some View {
         PaneTitle(title: "Diagnostics", subtitle: "Testing Swoop? Record what it does, then send the file when something goes wrong.")
+        Card { LiveLogView() }
         Card {
             Toggle(isOn: Binding(get: { model.config.debugLog }, set: { on in
                 model.set(\.debugLog, on); DebugLog.set(on, app: model.app) })) {
@@ -714,5 +732,195 @@ private struct ReleaseUpdatesPane: View {
             }
         }
         Link("Swoop on GitHub", destination: URL(string: "https://github.com/\(Updater.releaseRepo)")!).font(.system(size: 13))
+    }
+}
+
+// MARK: Live log
+
+/// What Swoop hears, word by word, and what it did about it, as it happens.
+struct LiveLogView: View {
+    @ObservedObject var log = LiveLog.shared
+    private static let clock: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss"; return f }()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("Live").font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.title)
+                Circle().fill(log.paused ? Color.orange : Color(red: 0.2, green: 0.72, blue: 0.4)).frame(width: 7, height: 7)
+                Text(log.paused ? "Paused" : "What Swoop hears and does").font(.system(size: 12)).foregroundStyle(Ink.body)
+                Spacer()
+                Button(log.paused ? "Resume" : "Pause") { log.paused.toggle() }.buttonStyle(PillButton(dark: false))
+                Button("Clear") { log.clear() }.buttonStyle(PillButton(dark: false))
+            }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 5) {
+                        if log.lines.isEmpty {
+                            Text("Talk to Swoop and watch here: what it hears, word by word, then what it did.")
+                                .font(.system(size: 12.5)).foregroundStyle(Ink.body).padding(.vertical, 6)
+                        }
+                        ForEach(log.lines) { l in row(l).id(l.id) }
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 240)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(red: 0.97, green: 0.968, blue: 0.985)))
+                .onChange(of: log.lines.last?.id) { _, id in
+                    if let id { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(id, anchor: .bottom) } }
+                }
+            }
+        }
+    }
+
+    private func row(_ l: LiveLog.Line) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(Self.clock.string(from: l.time)).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(Ink.body.opacity(0.75))
+            Text(l.kind.rawValue).font(.system(size: 10, weight: .semibold)).foregroundStyle(tint(l.kind))
+                .padding(.horizontal, 6).padding(.vertical, 1.5)
+                .background(Capsule().fill(tint(l.kind).opacity(0.13)))
+                .frame(width: 66, alignment: .leading)
+            Text(l.text).font(.system(size: 12.5)).foregroundStyle(l.kind == .hearing ? Ink.body : Ink.title)
+                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tint(_ k: LiveLog.Kind) -> Color {
+        switch k {
+        case .hearing: return Color(red: 0.45, green: 0.5, blue: 0.62)
+        case .heard: return SwoopStyle.violet
+        case .request: return Color(red: 0.3, green: 0.5, blue: 0.95)
+        case .skill: return .orange
+        case .did: return Color(red: 0.2, green: 0.62, blue: 0.36)
+        case .ignored: return Color(red: 0.55, green: 0.55, blue: 0.6)
+        case .shown: return Color(red: 0.2, green: 0.6, blue: 0.65)
+        case .stop: return Color(red: 0.9, green: 0.35, blue: 0.4)
+        }
+    }
+}
+
+// MARK: Skills
+
+private struct SkillsPane: View {
+    @ObservedObject var model: ConsoleModel
+    @ObservedObject var lib = SkillLibrary.shared
+    @State private var trial = ""
+    @State private var dropping = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            PaneTitle(title: "Skills", subtitle: "Teach Swoop how you do things. A skill is a Markdown file: what you say for it, then the steps. Say it, and Swoop follows the steps one by one, checking each on screen.")
+            HStack(spacing: 8) {
+                Button { NSWorkspace.shared.open(lib.newSkill()) } label: { HStack(spacing: 6) { Image(systemName: "plus"); Text("New skill") } }
+                    .buttonStyle(InkButton())
+                Button("Add files\u{2026}") { pick() }.buttonStyle(PillButton(dark: false))
+                Button("Open skills folder") { NSWorkspace.shared.open(lib.folder) }.buttonStyle(PillButton(dark: false))
+            }
+            Card { tryIt }
+            if lib.skills.isEmpty {
+                Card { Text("No skills yet. Start one with New skill, or drop .md files here.").font(.system(size: 13)).foregroundStyle(Ink.body) }
+            }
+            ForEach(lib.skills, id: \.file) { s in Card { row(s) } }
+            if !lib.unreadable.isEmpty {
+                Label("Not read as skills (they need a numbered list of steps): \(lib.unreadable.joined(separator: ", "))", systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 12)).foregroundStyle(.orange)
+            }
+            Card { guide }
+        }
+        .overlay {
+            if dropping {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(SwoopStyle.violet, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(SwoopStyle.violet.opacity(0.06)))
+                    .overlay(Text("Drop .md files to add them as skills").font(.system(size: 14, weight: .semibold)).foregroundStyle(SwoopStyle.violet))
+                    .allowsHitTesting(false)
+            }
+        }
+        .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
+            for p in providers {
+                _ = p.loadObject(ofClass: NSURL.self) { obj, _ in
+                    if let u = obj as? URL { DispatchQueue.main.async { lib.add([u]) } }
+                }
+            }
+            return true
+        }
+        .onAppear { lib.reloadIfChanged() }
+    }
+
+    private var tryIt: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Try what you would say").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Ink.title)
+            TextField("draw a rectangle in figma 300 by 200", text: $trial)
+                .textFieldStyle(.plain).font(.system(size: 13))
+                .padding(.horizontal, 12).frame(height: 34)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Ink.faint))
+            if !trial.trimmingCharacters(in: .whitespaces).isEmpty {
+                if let s = SkillBook.match(lib.skills, trial) {
+                    Text("Uses \u{201C}\(s.name)\u{201D}: " + SkillBook.steps(s, for: trial).joined(separator: "  \u{2192}  "))
+                        .font(.system(size: 12.5)).foregroundStyle(Color(red: 0.2, green: 0.55, blue: 0.32)).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("No skill matches. Swoop would do it on its own.").font(.system(size: 12.5)).foregroundStyle(Ink.body)
+                }
+            }
+        }
+    }
+
+    private func row(_ s: Skill) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            TintIcon(name: "book.closed.fill", tint: ConsoleSection.skills.tint, size: 34)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(s.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.title)
+                Text("Say: " + s.phrases.prefix(3).map { "\u{201C}\($0)\u{201D}" }.joined(separator: ", "))
+                    .font(.system(size: 12)).foregroundStyle(Ink.body).fixedSize(horizontal: false, vertical: true)
+                Text("\(s.steps.count) step\(s.steps.count == 1 ? "" : "s")" + (s.app.map { " \u{00B7} in \($0)" } ?? "") + " \u{00B7} " + URL(fileURLWithPath: s.file).lastPathComponent)
+                    .font(.system(size: 11.5)).foregroundStyle(Ink.body.opacity(0.8))
+            }
+            Spacer()
+            Button("Edit") { NSWorkspace.shared.open(URL(fileURLWithPath: s.file)) }.buttonStyle(PillButton(dark: false))
+            Button("Remove") { confirmRemove(s) }.buttonStyle(PillButton(dark: false))
+        }
+    }
+
+    private var guide: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Write a skill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.title)
+            VStack(alignment: .leading, spacing: 5) {
+                bullet("**name**: what the skill is called.")
+                bullet("**when**: what you would say for it, separated by commas. Every word of one of them has to be in what you say; make, create, add and draw count as the same.")
+                bullet("**app**: the app it works in. When that app is in front, you do not have to say its name.")
+                bullet("**Steps**: a numbered list. Each step is something you could say to Swoop: open Figma, click New design file, press r, type hello, draw a rectangle.")
+                bullet("**If you see \"X\": step** does that step only when X is on screen at that moment.")
+                bullet("**{size}** becomes the size you said (300 by 200 becomes 300x200); **{request}** is everything you said.")
+            }
+            Text(SkillLibrary.template).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Ink.title)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(red: 0.97, green: 0.968, blue: 0.985)))
+                .textSelection(.enabled)
+            Button("Copy template") {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(SkillLibrary.template, forType: .string)
+            }.buttonStyle(PillButton(dark: false))
+        }
+    }
+
+    private func bullet(_ md: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Circle().fill(ConsoleSection.skills.tint).frame(width: 5, height: 5)
+            Text(LocalizedStringKey(md)).font(.system(size: 12.5)).foregroundStyle(Ink.body).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func pick() {
+        let p = NSOpenPanel()
+        p.allowsMultipleSelection = true
+        p.allowedContentTypes = [.init(filenameExtension: "md") ?? .plainText]
+        p.prompt = "Add"
+        if p.runModal() == .OK { lib.add(p.urls) }
+    }
+
+    private func confirmRemove(_ s: Skill) {
+        let a = NSAlert()
+        a.messageText = "Remove the skill \u{201C}\(s.name)\u{201D}?"
+        a.informativeText = "It goes to the Trash, so you can put it back."
+        a.addButton(withTitle: "Remove"); a.addButton(withTitle: "Cancel")
+        if a.runModal() == .alertFirstButtonReturn { lib.remove(s) }
     }
 }

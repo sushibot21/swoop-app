@@ -18,9 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let args = CommandLine.arguments
     /// One-off runs (tests, sheets, benchmarks): a second copy of Swoop that quits by itself, with no menu bar icon of its
     /// own (two icons would look like two Swoops), and no island for the ones that draw nothing on screen.
-    static let diagnosticFlags = ["--bench", "--chip-demo", "--chip-stop-test", "--face-demo", "--tone-sheet", "--app-icon", "--icon-options", "--face-sheet", "--ui-sheet", "--update-check", "--console-shot", "--export-logs", "--vision-bench", "--e2e", "--overlay-demo", "--run", "--buddy-sheet",
+    static let diagnosticFlags = ["--bench", "--chip-demo", "--chip-stop-test", "--face-demo", "--tone-sheet", "--app-icon", "--icon-options", "--face-sheet", "--ui-sheet", "--update-check", "--console-shot", "--export-logs", "--call-audio-test", "--vision-bench", "--e2e", "--overlay-demo", "--run", "--buddy-sheet",
                                   "--island-sheet", "--model-bench", "--handsfree-sim", "--set-nvidia-key", "--set-groq-key"]
-    static let headlessFlags = ["--bench", "--tone-sheet", "--app-icon", "--icon-options", "--face-sheet", "--ui-sheet", "--update-check", "--console-shot", "--export-logs", "--vision-bench", "--buddy-sheet", "--island-sheet", "--model-bench", "--set-nvidia-key", "--set-groq-key"]
+    static let headlessFlags = ["--bench", "--tone-sheet", "--app-icon", "--icon-options", "--face-sheet", "--ui-sheet", "--update-check", "--console-shot", "--export-logs", "--call-audio-test", "--vision-bench", "--buddy-sheet", "--island-sheet", "--model-bench", "--set-nvidia-key", "--set-groq-key"]
     var isDiagnostic: Bool { AppDelegate.diagnosticFlags.contains(where: args.contains) }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

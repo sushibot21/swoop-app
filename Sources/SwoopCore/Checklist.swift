@@ -52,6 +52,13 @@ public struct Checklist {
         items[i].checked = checked
     }
 
+    /// A conditional skill step, decided when it comes up: from now on this task is just its own step.
+    public mutating func replaceStep(_ i: Int, with step: String) {
+        guard items.indices.contains(i) else { return }
+        items[i].step = step
+        items[i].expect = Expect.from(step)
+    }
+
     public mutating func learn(_ fact: String) {
         let f = Norm.trim(fact)
         guard !f.isEmpty, f.count <= 200, !facts.contains(f) else { return }

@@ -257,6 +257,15 @@ enum Diagnostics {
                 try? text.write(to: RunLog.file.deletingLastPathComponent().appendingPathComponent("update-check.txt"), atomically: true, encoding: .utf8)
                 exit(0)
             }
+        } else if let i = args.firstIndex(of: "--call-audio-test"), i + 1 < args.count {
+            // Listens to one app's sound for 3 s (as on a call) and reports what arrived.
+            CallAudio.shared.watch([args[i + 1]])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                let out = "app \(args[i + 1]) running \(CallAudio.shared.running) levels \(CallAudio.shared.sampleCount) talking share \(String(format: "%.2f", CallAudio.shared.callerShare(last: 3)))"
+                try? out.write(to: DebugLog.folder.appendingPathComponent("call-audio-test.txt"), atomically: true, encoding: .utf8)
+                CallAudio.shared.stop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(0) }
+            }
         } else if args.contains("--export-logs") {
             // The Diagnostics export, end to end: a test line with a made-up key (must come out blanked), then the zip.
             DebugLog.enabled = true

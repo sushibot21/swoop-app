@@ -141,3 +141,11 @@ builds the DMG, copies the files without history into the public copy (`PUBLIC_D
 words (this Mac's paths, the private repo's commit emails, key-like strings, and a local word list kept outside both repos,
 `PUBLISH_BLOCKLIST`), then commits as the no-reply identity, pushes and creates the release. `--dry-run` does everything
 except change a repository. Never push the private history to the public repository.
+Skills (Dec 30): `SwoopCore/Skills.swift` (`Skill.parse` front matter + numbered steps, `Skill.score`, `SkillBook.match` /
+`steps` / `condition`; tests `SkillTests`), `SkillLibrary` (the folder, re-read on change, ships the Figma rectangle example),
+`Agent.runSkill` (checked first in `Agent.run`; steps go through `runChecklist`, which decides "If you see …" steps on screen
+via `Agent.screenShows` and `Checklist.replaceStep`), `HandsFree.asksForSkill`. Console › Skills (`SkillsPane`).
+Live log: `LiveLog` (in memory, last 300 lines) fed from `DebugLog.note` / `heard` and `RunLog.write`; Console › Diagnostics.
+Calls: config `callListening` ("everything" default, or "name"); `CallAudio` listens to the meeting app's output with
+ScreenCaptureKit (audio only) while hands-free is on during a call; `HandsFree.commit` drops a phrase when the caller was
+talking through most of it (`callerShare`). `--call-audio-test <App>` checks the capture.

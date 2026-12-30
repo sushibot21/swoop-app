@@ -141,6 +141,7 @@ final class HandsFree {
     func stop(silent: Bool = false) {
         guard let app, active else { return }
         active = false
+        CallAudio.shared.stop()
         // Off: the local Gemma goes too, freeing its memory.
         if app.config.keepVision { Planner.releaseVision() }
         cancelTimers()
@@ -413,7 +414,7 @@ final class HandsFree {
         }
         for t in clauses {
             if app.agent.parser.parse(t) != nil { commit(t) }
-            else if byName || (!noting && HandsFree.soundsLikeRequest(t)) { commit(t, modelGuard: !byName, addressed: byName) }
+            else if byName || (!noting && (HandsFree.soundsLikeRequest(t) || HandsFree.asksForSkill(t))) { commit(t, modelGuard: !byName, addressed: byName) }
             else if app.agent.noteIfTaking(t) { RunLog.write(["text": String(t.prefix(60)), "source": "handsfree", "outcome": "noted"]) }
             else if t.split(separator: " ").count >= 2 {
                 RunLog.write(["text": String(t.prefix(60)), "source": "handsfree", "outcome": "ignored: not a request"])
@@ -430,7 +431,11 @@ final class HandsFree {
 
     /// Renew the segment during long silences, well before the recognizer's own limits.
     private func tick() {
-        guard active else { return }
+        guard active else { CallAudio.shared.stop(); return }
+        // On a call with "On calls: everything I say": listen to the meeting app's sound, to tell the caller's voice
+        // from yours. Off again when the call ends.
+        if let app, app.config.callListening == "everything", Mic.otherAppUsesMic() { CallAudio.shared.watch(Mic.lastMicUsers) }
+        else if CallAudio.shared.running { CallAudio.shared.stop() }
         // "Keep Gemma loaded": refresh its hold every 20 minutes while listening, so a quiet hour never unloads it.
         if let app, app.config.keepVision, app.config.screenshots != "never", Date().timeIntervalSince(lastVisionWarm) > 1200 {
             lastVisionWarm = Date()
@@ -555,7 +560,23 @@ final class HandsFree {
         // The microphone hears everything: sound from the speakers (music, a video) and your own words on a call.
         // Then only "Swoop, ..." runs, plus pause, stop, volume and mute while something plays.
         let byName = addressed || HandsFree.addressed(clause)
-        if !byName {
+        // On a call with "On calls: everything I say": no "Swoop, …" needed, but a phrase said while the other person
+        // was talking (it came out of the meeting app and into the mic) is theirs, not yours.
+        let callEverything = !byName && app.config.callListening == "everything" && Mic.otherAppUsesMic()
+        if callEverything {
+            let words = Norm.text(text).split(separator: " ").count
+            let share = CallAudio.shared.callerShare(last: max(1.4, Double(words) * 0.36) + 0.4)
+            if share > 0.35 {
+                DebugLog.note("ignored", "the caller\u{2019}s voice (\(Int(share * 100))% of the phrase): \u{201C}\(text.prefix(60))\u{201D}")
+                RunLog.write(["text": String(text.prefix(60)), "source": "handsfree", "outcome": "ignored: the other person on the call was talking"])
+                return
+            }
+            if app.agent.parser.parse(text) == nil, app.agent.noteIfTaking(text) {
+                RunLog.write(["text": String(text.prefix(60)), "source": "handsfree", "outcome": "noted (on a call)"])
+                return
+            }
+        }
+        if !byName && !callEverything {
             let onCall = Mic.otherAppUsesMic()
             let playing = Mic.outputPlaying()
             if onCall || playing {
@@ -590,7 +611,7 @@ final class HandsFree {
             // Free text goes to a model that can type and click. A video or call playing through the speakers talks
             // too, so then only Swoop's own commands run; and a long rambling phrase is conversation, not a request.
             let words = Norm.text(text).split(separator: " ").count
-            let why: String? = Mic.outputPlaying() && !Speaker.shared.isSpeaking ? "ignored: sound is playing through the speakers; say \u{201C}Swoop, \u{2026}\u{201D} for anything else"
+            let why: String? = !callEverything && Mic.outputPlaying() && !Speaker.shared.isSpeaking ? "ignored: sound is playing through the speakers; say \u{201C}Swoop, \u{2026}\u{201D} for anything else"
                 : (words > 34 ? "ignored: too long to be a request" : nil)
             if let why {
                 if app.agent.noteIfTaking(text) { RunLog.write(["text": String(text.prefix(60)), "source": "handsfree", "outcome": "noted"]); return }

@@ -109,6 +109,7 @@ enum Palette {
         case .permissions: return [pink, lilac, sky]
         case .models: return [lilac, peri, sky]
         case .behaviour: return [mint, lime, sky]
+        case .skills: return [pink, lime, sky]
         case .updates: return [lilac, pink, peri]
         case .diagnostics: return [sky, mint, peri]
         }

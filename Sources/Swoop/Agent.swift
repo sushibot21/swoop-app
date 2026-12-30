@@ -339,6 +339,10 @@ final class Agent {
             path = "none"
             outcome = "blocked app"
             overlay.message("Swoop stays out of \(appName(pid))", detail: "Unblock it from the Swoop menu", style: .warn, hold: 3)
+        } else if let skill = SkillLibrary.shared.match(text, front: appName(pid)) {
+            // A skill the user wrote for this: its steps, their way.
+            path = "skill"
+            outcome = await runSkill(skill, text, st)
         } else if steps == nil, let thing = Answer.whereTarget(text), config.screenshots != "never" || planner.available || Keychain.hasGroqKey {
             // "Where is the dark screen with the filters panel": find and mark it, never click.
             path = "answer"
@@ -2115,8 +2119,19 @@ final class Agent {
         defer { lock.withLock { lastChecklist = list } }
         overlay.message(steps.count == 1 ? "1 task" : "\(steps.count) tasks", detail: list.line(current: nil), style: .info, hold: 2)
         for i in 0..<list.count {
-            let step = list.items[i].step
+            var step = list.items[i].step
             if st.token.cancelled { return "cancelled at step \(i + 1)" }
+            // A skill's "If you see …: step": decided now, on the screen as it is.
+            if let c = SkillBook.condition(step) {
+                if screenShows(c.needle, pid: targetPID() ?? st.pid) {
+                    list.replaceStep(i, with: c.step)
+                    step = c.step
+                } else {
+                    list.finish(i, ok: true, evidence: "skipped: \u{201C}\(c.needle)\u{201D} is not on screen")
+                    DebugLog.note("skill", "skipped \u{201C}\(step)\u{201D}")
+                    continue
+                }
+            }
             list.start(i)
             overlay.message("\(i + 1)/\(list.count)  \(step)", detail: list.line(current: i), style: .info, hold: 10)
             let pid = targetPID() ?? st.pid

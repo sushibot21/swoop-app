@@ -101,7 +101,32 @@ A sentence with several requests that build on each other ("open YouTube on Edge
 
 Swoop also knows how the common apps work (Teams, Outlook, Slack, WhatsApp, browsers and YouTube, Spotify, Finder, Figma, Mail, Notes, Calendar, Office, Zoom, System Settings): a few lines of know-how go to the model for the apps in play, so "message Akanksha hello on Teams" needs no "click here, click there".
 
-While a video, music or a call plays through the Mac's speakers, the microphone hears it too, so hands-free then runs only Swoop's own commands (pause, volume, open, search). Start with "Swoop, …" to have anything else done. With headphones this never applies.
+While a video or music plays through the Mac's speakers, the microphone hears it too, so hands-free then runs only Swoop's own commands (pause, volume, open, search). Start with "Swoop, …" to have anything else done. With headphones this never applies.
+
+**On calls.** By default (Console › Behaviour › On calls: Everything I say) you talk to Swoop on a call the same as any other time, no "Swoop, …" needed. To keep the other person's voice out, Swoop listens to the meeting app's own sound (Teams, Zoom, Webex and the like; it needs Screen Recording, and macOS shows its recording indicator while it does) and drops a phrase when the other person was talking through most of it. Choose "After 'Swoop'" to have Swoop act on a call only when you start with "Swoop, …", as before.
+
+## Skills: teach Swoop how you do things
+
+A skill is a Markdown file that says what you say for it and the steps, so a task you would otherwise talk through one click at a time is one request. Right-click Swoop in the Dock › Open Console › Skills to add files (or drop them on the page), start one from the template, and try a sentence to see which skill it picks. Skills live in `~/Library/Application Support/Swoop/Skills`; edit them in any text editor, and the next request uses the change.
+
+```markdown
+---
+name: Draw a rectangle in Figma
+when: draw a rectangle in figma, draw a box in figma
+app: Figma
+---
+1. open Figma
+2. If you see "New design file": click New design file
+3. draw a rectangle {size}
+```
+
+- **when**: what you would say, separated by commas. Every word of one of them has to be in your request; make, create, add and draw count as the same, and the app's name counts as said when that app is in front.
+- **Steps**: a numbered list of things you could say to Swoop. They run in order, each checked on screen before the next, like any task list.
+- **If you see "X": step** does the step only when X is on screen at that moment; **{size}** becomes the size you said ("300 by 200" becomes 300x200), and **{request}** everything you said.
+
+Swoop comes with the rectangle skill above. Say "draw a rectangle in Figma, 300 by 200": it opens Figma, starts a design file if Figma is on its home screen, and draws it.
+
+**Watching it work.** Console › Diagnostics › Live shows what Swoop hears, word by word, and what it did with each request (instant command, skill, plan or model, each step, and how long it took), plus anything it ignored and why.
 
 ## A list, one by one
 

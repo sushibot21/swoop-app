@@ -20,6 +20,7 @@ final class Config {
     var showInDock = true             // a Dock icon while Swoop runs (click: listen on or off)
     var onboarded = false             // the onboarding screens were shown (they open once, on the first launch)
     var debugLog = false              // Console ' Diagnostics: a detailed log for testing (~/Library/Logs/Swoop/debug.log)
+    var callListening = "everything"  // on a call: "everything" (the caller's voice is told apart and ignored) or "name" (only "Swoop, …")
     var transcriber = "apple"         // "apple": on this Mac, acts while you talk; "groq": Whisper on Groq, more accurate
     var island = true                 // the status island at the top centre of the screen
     var actLikeAPerson = true         // open apps through Spotlight and click visible controls, so each step can be followed
@@ -73,6 +74,7 @@ final class Config {
         if let v = o["showInDock"] as? Bool { c.showInDock = v }
         if let v = o["onboarded"] as? Bool { c.onboarded = v }
         if let v = o["debugLog"] as? Bool { c.debugLog = v }
+        if let v = o["callListening"] as? String { c.callListening = v }
         if let v = o["island"] as? Bool { c.island = v }
         if let v = o["islandIdle"] as? Bool { c.islandIdle = v }
         if let v = o["islandOnHover"] as? Bool { c.islandOnHover = v }
@@ -100,7 +102,7 @@ final class Config {
 
     func save() {
         let o: [String: Any] = ["model": model, "effort": effort, "mode": mode.rawValue, "screenshots": screenshots,
-                                "baseURL": baseURL, "visibleInRecordings": overlayInScreenshots, "pace": pace, "vision": vision, "localVision": localVision, "keepVision": keepVision, "showInDock": showInDock, "onboarded": onboarded, "debugLog": debugLog, "talk": talk, "transcriber": transcriber, "island": island,
+                                "baseURL": baseURL, "visibleInRecordings": overlayInScreenshots, "pace": pace, "vision": vision, "localVision": localVision, "keepVision": keepVision, "showInDock": showInDock, "onboarded": onboarded, "debugLog": debugLog, "callListening": callListening, "talk": talk, "transcriber": transcriber, "island": island,
                                 "islandIdle": islandIdle, "islandOnHover": islandOnHover, "statusChip": statusChip, "chipAnchor": chipAnchor, "handsFreeOn": handsFreeOn, "actLikeAPerson": actLikeAPerson, "sounds": sounds, "allowAgents": allowAgents, "confirmLevel": confirmLevel.rawValue, "holdToTalk": holdToTalk,
                                 "dailyTokenLimit": dailyTokenLimit, "blockedApps": blockedApps]
         if let data = try? JSONSerialization.data(withJSONObject: o, options: [.prettyPrinted, .sortedKeys]) {
@@ -257,6 +259,7 @@ enum RunLog {
             e["at"] = ISO8601DateFormatter().string(from: Date())
             guard var data = try? JSONSerialization.data(withJSONObject: e, options: [.sortedKeys]) else { return }
             DebugLog.note("run", String(decoding: data, as: UTF8.self))
+            LiveLog.shared.run(data)
             data.append(0x0A)
             if let h = try? FileHandle(forWritingTo: file) {
                 h.seekToEndOfFile(); h.write(data); try? h.close()

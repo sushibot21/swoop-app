@@ -17,6 +17,16 @@ enum DebugLog {
 
     /// One line: time, area, text.
     static func note(_ area: String, _ text: String) {
+        // The live view in the Console sees these whether or not the file log is on.
+        switch area {
+        case "commit": LiveLog.shared.add(.heard, text)
+        case "request": LiveLog.shared.add(.request, text)
+        case "skill": LiveLog.shared.add(.skill, text)
+        case "show": LiveLog.shared.add(.shown, text)
+        case "stop": LiveLog.shared.add(.stop, text)
+        case "ignored": LiveLog.shared.add(.ignored, text)
+        default: break
+        }
         guard enabled else { return }
         let line = "\(stamp.string(from: Date())) [\(area)] \(Redact.secrets(text))\n"
         queue.async {
@@ -34,8 +44,10 @@ enum DebugLog {
 
     /// What hands-free heard, only when it changed (partials repeat a lot).
     static func heard(_ text: String) {
-        guard enabled, text != lastHeard else { return }
+        guard text != lastHeard else { return }
         lastHeard = text
+        LiveLog.shared.add(.hearing, text)
+        guard enabled else { return }
         note("hear", text)
     }
 
@@ -122,5 +134,56 @@ enum LogExport {
         try? fm.removeItem(at: work)
         DebugLog.note("export", "Logs exported to \(zip.lastPathComponent)")
         return p.terminationStatus == 0 ? zip : nil
+    }
+}
+
+/// What Swoop heard and what it did, live, for Console › Diagnostics (always on, in memory, the last 300 lines).
+/// The words you are saying update one line in place; each request then shows how it was done and how it went.
+final class LiveLog: ObservableObject {
+    static let shared = LiveLog()
+    enum Kind: String { case hearing = "Hearing", heard = "Heard", request = "Request", skill = "Skill", did = "Did",
+                        ignored = "Ignored", shown = "Shown", stop = "Stop" }
+    struct Line: Identifiable, Equatable {
+        let id = UUID()
+        let time: Date
+        let kind: Kind
+        var text: String
+    }
+    @Published private(set) var lines: [Line] = []
+    @Published var paused = false
+
+    func add(_ kind: Kind, _ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        DispatchQueue.main.async {
+            guard !self.paused else { return }
+            if kind == .hearing, let last = self.lines.last, last.kind == .hearing, Date().timeIntervalSince(last.time) < 4 {
+                self.lines[self.lines.count - 1].text = t        // the sentence growing as you say it
+                return
+            }
+            self.lines.append(Line(time: Date(), kind: kind, text: t))
+            if self.lines.count > 300 { self.lines.removeFirst(self.lines.count - 300) }
+        }
+    }
+
+    func clear() { DispatchQueue.main.async { self.lines.removeAll() } }
+
+    /// A finished request from the run log, in one line: "what you said" → how · steps · outcome · time.
+    func run(_ json: Data) {
+        guard let o = try? JSONSerialization.jsonObject(with: json) as? [String: Any] else { return }
+        let said = o["text"] as? String ?? ""
+        let outcome = o["outcome"] as? String ?? ""
+        let path = o["path"] as? String ?? ""
+        let steps = (o["steps"] as? [[String: Any]] ?? []).compactMap { $0["cmd"] as? String }.prefix(6)
+        let ms = (o["local_ms"] as? NSNumber).map { String(format: " \u{00B7} %.0f ms", $0.doubleValue) } ?? ""
+        let said_steps = steps.joined(separator: " \u{2192} ")
+        // "skill: Skill: …" says it twice: the path only when the steps do not already name it.
+        let how = path.isEmpty || steps.first?.lowercased().hasPrefix(path.lowercased()) == true ? said_steps
+            : (said_steps.isEmpty ? path : path + ": " + said_steps)
+        if outcome.hasPrefix("ignored") || outcome.hasPrefix("skipped") {
+            add(.ignored, "\u{201C}\(said)\u{201D} \u{00B7} \(outcome)")
+        } else {
+            add(.did, "\u{201C}\(said)\u{201D} \u{2192} \(how.isEmpty ? "done" : how)\(outcome.isEmpty || outcome == "done" ? "" : " \u{00B7} " + outcome)\(ms)")
+        }
     }
 }
