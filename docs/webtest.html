@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swoop web test</title>
+<style>
+  body { font: 16px -apple-system, system-ui, sans-serif; margin: 48px; background: #f6f6f8; color: #111; }
+  h1 { font-size: 28px; margin: 0 0 24px; }
+  input, .box { font: inherit; border: 1px solid #ccc; border-radius: 10px; padding: 10px 12px; width: 420px; background: #fff; }
+  .box { min-height: 22px; }
+  .box:empty::before { content: attr(data-placeholder); color: #999; }
+  button { font: inherit; margin-top: 12px; padding: 8px 18px; border-radius: 8px; border: 0; background: #111; color: #fff; }
+  #state { margin-top: 20px; font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+  <h1>Swoop web test</h1>
+  <p><input id="name" placeholder="Your name" aria-label="Name"></p>
+  <!-- Like a chat app: the page's own state changes only on input events, as in Teams or Slack. -->
+  <div id="msg" class="box" contenteditable="true" role="textbox" aria-label="Type a message" data-placeholder="Type a message"></div>
+  <button id="send" onclick="sent()">Send</button>
+  <div id="state" role="status">page state: name="" message="" keys=0 sent=0</div>
+<script>
+  const st = { name: "", message: "", keys: 0, sent: 0 };
+  const render = () => document.getElementById("state").textContent =
+    `page state: name="${st.name}" message="${st.message}" keys=${st.keys} sent=${st.sent}`;
+  document.getElementById("name").addEventListener("input", e => { st.name = e.target.value; render(); });
+  const m = document.getElementById("msg");
+  m.addEventListener("keydown", e => { st.keys++; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sent(); } });
+  m.addEventListener("input", () => { st.message = m.innerText.trim(); render(); });
+  function sent() { st.sent++; render(); }
+</script>
+</body>
+</html>
