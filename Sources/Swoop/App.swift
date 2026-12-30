@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !AppDelegate.headlessFlags.contains(where: args.contains) { island.setup() }
         island.onClick = { [weak self] in self?.handsFree.toggle() }
         island.onRightClick = { [weak self] in self?.popUpMenu() }
-        // The chip's stop: whatever is running, and listening too, like Skydive's Stop.
+        // The chip's stop: whatever is running, and listening too.
         island.chip.onStop = { [weak self] in
             guard let self else { return }
             if Speaker.shared.isSpeaking { Speaker.shared.stop() }
@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Diagnostics.handle(args, app: self)
             return
         }
-        // In the Dock like Skydive (the bundle starts as a menu bar app; this makes it a Dock app while it runs).
+        // In the Dock (the bundle starts as a menu bar app; this makes it a Dock app while it runs).
         if config.showInDock { NSApp.setActivationPolicy(.regular); DockFace.shared.install() }
         // Detailed logging for testing, when it was left on.
         if config.debugLog { DebugLog.set(true, app: self) }

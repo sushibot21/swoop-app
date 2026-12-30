@@ -112,7 +112,7 @@ public enum Command: Equatable, Sendable {
     case share(String)              // in the meeting app: "screen", "window" (the one in front), an app's window, or "stop"
     case fileOp(String, String, [String])  // Finder chores: "mkdir" (place, names), "move" (place, [kind, folder]), "tidy" (place, [])
     case shortcut(String)           // run an Apple Shortcut by (roughly) its name
-    case ask(String, String)        // hand a question to an assistant app or site: ("ChatGPT", "three names for a coffee shop")
+    case ask(String, String)        // hand a question to an assistant app or site: ("Gemini", "three names for a coffee shop")
     case watch(String)              // watch the app in front for something ("Mira replies"); "" stops watching
     case closeAllTabs(String?)      // every tab of the front window of that app (the front app when nil), until the window goes
     case hovered(String)            // the thing under the mouse pointer: "close", "open", "copy", "select"

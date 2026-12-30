@@ -207,7 +207,7 @@ final class HandsFree {
             }
             executed = closed.count
         } else if groqOn, closed.count > executed {
-            // Like Skydive: a part of the sentence you have moved on from runs now, while you keep talking ("open YouTube
+            // A part of the sentence you have moved on from runs now, while you keep talking ("open YouTube
             // on Edge, search for ..."). Only Swoop's own commands run this early; once a part needs the model, the rest
             // waits for the pause so everything still happens in the order said.
             for c in closed[executed...] {

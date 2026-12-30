@@ -17,7 +17,7 @@ final class Config {
     var vision = "groq-first"         // looking at the screen: "groq-first" (Qwen on Groq when it has room, Gemma between) or "local"
     var localVision = "gemma4:e4b"    // the Gemma on this Mac that looks: "gemma4:e4b" (lighter, faster) or "gemma4:26b"
     var keepVision = true             // keep that Gemma loaded while Swoop listens ("Connecting" until it is)
-    var showInDock = true             // a Dock icon while Swoop runs, like Skydive's (click: listen on or off)
+    var showInDock = true             // a Dock icon while Swoop runs (click: listen on or off)
     var onboarded = false             // the onboarding screens were shown (they open once, on the first launch)
     var debugLog = false              // Console ' Diagnostics: a detailed log for testing (~/Library/Logs/Swoop/debug.log)
     var transcriber = "apple"         // "apple": on this Mac, acts while you talk; "groq": Whisper on Groq, more accurate
@@ -25,7 +25,7 @@ final class Config {
     var actLikeAPerson = true         // open apps through Spotlight and click visible controls, so each step can be followed
     var handsFreeOn = false           // hands-free was on when Swoop last ran: it comes back on after a restart
     var islandOnHover = true          // the island stays behind the notch and shows status only while the cursor is on it
-    var statusChip = true             // Skydive-style orb + "Listening/Working" + stop under the notch while Swoop is active
+    var statusChip = true             // the character + "Listening/Working" + stop under the notch while Swoop is active
     var chipAnchor = "center"         // where that chip sits: left, center or right of the top edge
     var islandIdle = false            // keep a small Swoop mark beside the notch at rest (off: hidden behind the notch until hovered)
     var sounds = true                 // a soft sound when hands-free listening starts and stops

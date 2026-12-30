@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-/// Questions about what is on screen ("how many subscribers does this channel have?"), answered the way Skydive does:
+/// Questions about what is on screen ("how many subscribers does this channel have?"), answered on screen:
 /// the place the answer comes from gets a box, and the answer sits under it in a large label. Nothing is clicked.
 /// The screen goes to the model as text read from Accessibility, never as a picture.
 public enum Answer {

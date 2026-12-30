@@ -1,7 +1,7 @@
 import Foundation
 
-/// Everyday chores Skydive is known for, as instant phrases: Finder housekeeping, Apple Shortcuts, handing a question
-/// to ChatGPT or Claude, how fast Swoop acts, and watching for something to happen.
+/// Everyday chores as instant phrases: Finder housekeeping, Apple Shortcuts, handing a question
+/// to an assistant app, how fast Swoop acts, and watching for something to happen.
 extension InstantParser {
     // MARK: Finder
 
@@ -132,7 +132,7 @@ extension InstantParser {
     static let assistants: [String: String] = ["chatgpt": "ChatGPT", "chat gpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini",
                                                 "copilot": "Copilot", "perplexity": "Perplexity"]
 
-    /// "ask ChatGPT for three names for a coffee shop", "ask Claude how to center a div": the assistant, then the question.
+    /// "ask Gemini for three names for a coffee shop", "ask Claude how to center a div": the assistant, then the question.
     public static func askAssistant(_ raw: String) -> [Command]? {
         let s = Norm.trim(raw)
         let low = s.lowercased()

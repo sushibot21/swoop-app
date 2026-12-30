@@ -10,7 +10,7 @@ import SwoopCore
 /// It sits just under the notch; drag it to the top left or top right corner if it covers something, and it stays
 /// there. Hidden whenever Swoop is idle.
 ///
-/// Motion (studied frame by frame from Skydive, implemented from scratch here):
+/// Motion:
 /// - the blossom breathes and turns slowly; it lights from slate to cyan as you speak and while it works
 ///   (fast attack, slow release, so it brightens on a word and dims gently in pauses);
 /// - it comes down out of the notch on a critically damped spring (response 0.38 s, no bounce), growing a little out of a
@@ -160,7 +160,7 @@ final class ChipView: NSView {
     var onHover: ((Bool) -> Void)?
 
     // Geometry (points, view coordinates).
-    private let R: CGFloat = 26                      // blossom radius (Skydive's is about 55 pt across)
+    private let R: CGFloat = 26                      // the character's radius
     private var orbCenter: CGPoint { CGPoint(x: bounds.midX, y: bounds.maxY - 2 - R) }
     private let pillHeight: CGFloat = 26
 

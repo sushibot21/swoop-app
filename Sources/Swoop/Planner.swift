@@ -341,7 +341,7 @@ final class Planner {
         return result
     }
 
-    // MARK: NVIDIA (hosted, OpenAI-compatible)
+    // MARK: NVIDIA (hosted, chat-completions API)
 
     /// One turn on NVIDIA's API. If it fails before any command arrived (rate limit, error, no answer within a few
     /// seconds), the same turn runs on the local model instead, so a slow or busy API never leaves you waiting.
@@ -378,7 +378,7 @@ final class Planner {
         return [:]
     }
 
-    /// One streaming turn on an OpenAI-compatible API (NVIDIA, Groq). Text only: screenshots stay on this Mac.
+    /// One streaming turn on a chat-completions API (NVIDIA, Groq). Text only: screenshots stay on this Mac.
     /// An option the model rejects (400) is dropped and the request sent once more.
     func compatTurn(base: String, key: String, model: String, provider: String, system: String, text: String, maxTokens: Int = 300,
                     cancelled: @escaping () -> Bool, extra: [String: Any] = [:], onLine: (String) async -> Void) async throws -> TurnResult {

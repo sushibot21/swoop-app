@@ -240,7 +240,7 @@ final class InkCanvas {
                 a.fillMode = .backwards
                 l.add(a, forKey: "pen")
             } else {
-                // A pen that stops for a moment at a corner, then carries on (how Skydive's marks are drawn).
+                // A pen that stops for a moment at a corner, then carries on.
                 let total = duration + pauses.reduce(0) { $0 + $1.hold }
                 var values: [Double] = [0], times: [Double] = [0], fns: [CAMediaTimingFunction] = []
                 var clock = 0.0, done = 0.0
@@ -420,7 +420,7 @@ final class InkCanvas {
         return (frame, d + lead)
     }
 
-    /// An answer in a large pill under the control (Skydive's answer label), fully rounded: a white pill with black
+    /// An answer in a large pill under the control , fully rounded: a white pill with black
     /// text on a dark page, a black pill with white text on a light one.
     private func pill(_ text: String, under r: CGRect, in c: CALayer, delay: Double) -> CGRect {
         let font = NSFont.systemFont(ofSize: 21, weight: .medium)

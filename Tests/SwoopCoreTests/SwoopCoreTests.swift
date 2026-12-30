@@ -315,10 +315,10 @@ func parser() -> InstantParser {
     }
 
     @Test func accessoryButtonsLoseToTheirItem() {
-        let els = [Element(id: 1, role: "AXGroup", label: "Skydive reverse engineering", frame: CGRect(x: 10, y: 10, width: 200, height: 30)),
-                   Element(id: 2, role: "AXButton", label: "More options for Skydive reverse engineering", frame: CGRect(x: 220, y: 10, width: 20, height: 20))]
-        #expect(Grounder.best("skydive", hint: .any, in: els)?.element.id == 1)
-        #expect(Grounder.best("more options for skydive", hint: .any, in: els)?.element.id == 2)
+        let els = [Element(id: 1, role: "AXGroup", label: "Quarterly planning review", frame: CGRect(x: 10, y: 10, width: 200, height: 30)),
+                   Element(id: 2, role: "AXButton", label: "More options for Quarterly planning review", frame: CGRect(x: 220, y: 10, width: 20, height: 20))]
+        #expect(Grounder.best("quarterly", hint: .any, in: els)?.element.id == 1)
+        #expect(Grounder.best("more options for quarterly", hint: .any, in: els)?.element.id == 2)
     }
 
     @Test func longTitlesAndPlurals() {
@@ -572,8 +572,8 @@ func parser() -> InstantParser {
     }
 }
 
-/// Skydive parity (2026-12-29): questions answered on screen, memory, recap, answer labels.
-@Suite struct SkydiveParityTests {
+/// Screen answers (2026-12-29): questions answered on screen, memory, recap, answer labels.
+@Suite struct ScreenAnswerTests {
     @Test func questionsAboutTheScreen() {
         #expect(Answer.isQuestion("How many subscribers does this channel have?"))
         #expect(Answer.isQuestion("what is the total on this invoice"))
@@ -880,7 +880,7 @@ func parser() -> InstantParser {
     @Test func shortcutsAskPaceWatch() {
         #expect(p.parse("run my Morning shortcut") == [.shortcut("Morning")])
         #expect(p.parse("run the shortcut called Log water") == [.shortcut("Log water")])
-        #expect(p.parse("ask ChatGPT for three names for a coffee shop") == [.ask("ChatGPT", "three names for a coffee shop")])
+        #expect(p.parse("ask Gemini for three names for a coffee shop") == [.ask("Gemini", "three names for a coffee shop")])
         #expect(p.parse("ask Claude how to center a div") == [.ask("Claude", "how to center a div")])
         #expect(p.parse("go slower") == [.setting("pace", "deliberate")])
         #expect(p.parse("go faster") == [.setting("pace", "fast")])

@@ -59,7 +59,7 @@ final class InputMonitor {
                 if let t = me.tap { CGEvent.tapEnable(tap: t, enable: true) }
                 return Unmanaged.passUnretained(event)
             }
-            // ⌘⇧. stops Swoop while it is doing something (Skydive's stop shortcut). Otherwise it is left to the app.
+            // ⌘⇧. stops Swoop while it is doing something. Otherwise it is left to the app.
             if type == .keyDown, me.stopShortcutActive, event.getIntegerValueField(.keyboardEventKeycode) == Int64(kVK_ANSI_Period) {
                 let f = event.flags
                 if f.contains(.maskCommand), f.contains(.maskShift), !f.contains(.maskControl), !f.contains(.maskAlternate) {

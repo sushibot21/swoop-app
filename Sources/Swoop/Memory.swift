@@ -2,7 +2,7 @@ import Foundation
 
 /// Things the user asked Swoop to remember ("remember that my manager is Priya"), kept across launches in
 /// ~/Library/Application Support/Swoop/memory.md, one note per line. Every model and planner turn sees them.
-/// Like Skydive's shared notes; "forget everything" clears them.
+/// Notes Swoop keeps for you; "forget everything" clears them.
 final class Memory {
     static let shared = Memory()
     private let lock = NSLock()

@@ -197,7 +197,7 @@ final class Island {
         chip.set(state)
         // The Dock icon shows the same character: asleep while off, listening, thinking, happy.
         DockFace.shared.feed(listening: listening || connecting, speaking: !words.isEmpty, working: busy || connecting)
-        // What it is doing right now, under the pill (Skydive shows its steps the same way).
+        // What it is doing right now, under the pill.
         // The step under way; never a second "Thinking…" or "Working" under a pill that already says Working.
         chip.caption(busy && !connecting && phase != .hearing && phase != .speaking && !Island.isStatusWord(text) ? text : nil)
     }

@@ -1,7 +1,7 @@
 import CoreGraphics
 
 /// YouTube's results for a channel's name put its newest uploads in a shelf headed "Latest from <channel>". For "their
-/// latest video" Skydive plays the first video in that shelf; so does Swoop. Without a shelf, the channel's Videos tab
+/// latest video" Swoop plays the first video in that shelf. Without a shelf, the channel's Videos tab
 /// (uploads newest first) is the fallback.
 public enum Shelf {
     /// The request asks for the newest one ("play their latest video", "the most recent upload").

@@ -265,7 +265,7 @@ private struct StepRow: View {
     }
 }
 
-/// Swoop's own app icon to drag into a System Settings privacy list (that adds it there), like Skydive's setup.
+/// Swoop's own app icon to drag into a System Settings privacy list (that adds it there).
 struct AppDragTile: View {
     var body: some View {
         HStack(spacing: 8) {

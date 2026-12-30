@@ -88,7 +88,7 @@ Speech through the Mac's speakers is ignored by hands-free while Swoop talks, so
 `SwoopCore/Plan.swift` + `Agent.runPlanned`: compound requests are split into steps by a Groq model (`Planner.plan`), then run in
 order with the overall goal (`RunState.goal`, also used by the send and typing guards). `SwoopCore/Playbooks.swift`: per-app know-how
 added to model and planner turns. Groq LLMs share the Whisper key; the free tier's tokens-per-minute is too low for step turns.
-Skydive parity (Dec 29): `SwoopCore/Answer.swift` + `Agent.runAnswer` answer screen questions (one `label #ID "answer"` from the
+Screen answers (Dec 29): `SwoopCore/Answer.swift` + `Agent.runAnswer` answer screen questions (one `label #ID "answer"` from the
 model; only drawing lines are used, never actions); `Memory.swift` notes injected into every model/planner turn; `StatusChip.swift`
 the blossom + Listening/Working + stop under the notch (driven by `Island.render`, busy flag from `Agent.run`); quiet period in
 `Agent.execute` (Background mode waits for the user's own keys/clicks to pause); ⌘⇧. stop in `InputMonitor`'s tap while a run is busy.

@@ -7,7 +7,7 @@ public enum Redact {
         "gsk_[A-Za-z0-9]{12,}",                 // Groq
         "nvapi-[A-Za-z0-9_\\-]{12,}",           // NVIDIA
         "sk-ant-[A-Za-z0-9_\\-]{12,}",          // Anthropic
-        "sk-(proj-)?[A-Za-z0-9_\\-]{20,}",      // OpenAI style
+        "sk-(proj-)?[A-Za-z0-9_\\-]{20,}",      // sk- style
         "gh[pousr]_[A-Za-z0-9]{20,}",           // GitHub tokens
         "(?i)(bearer|authorization:)\\s+[A-Za-z0-9._\\-]{16,}",
         "(?i)(\"?(api[_-]?key|token|secret)\"?\\s*[:=]\\s*\"?)[A-Za-z0-9._\\-]{12,}",

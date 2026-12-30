@@ -962,7 +962,7 @@ final class Agent {
         if mode == .drive, st.token.cancelled == false, let input, input.lastUserInput > st.startedAt {
             throw StepError.cancelled("you took over")
         }
-        // Quiet period (Skydive's): while you are typing or clicking, wait until you pause before the next click or
+        // Quiet period: while you are typing or clicking, wait until you pause before the next click or
         // keystroke, so Swoop's input never lands in the middle of yours. At most 4 s, then it carries on.
         if mode == .background, let input, Agent.makesInput(cmd) {
             let quiet: UInt64 = 500_000_000
@@ -1042,7 +1042,7 @@ final class Agent {
             case .node(_, let e, _):
                 let name = e.label.isEmpty ? e.placeholder : e.label
                 let text = note ?? (name.isEmpty ? verb : "\(verb) \u{201C}\(name)\u{201D}")
-                // "Where is X": a snug box and nothing else, like Skydive. Guide steps keep their caption.
+                // "Where is X": a snug box and nothing else. Guide steps keep their caption.
                 let plain = note == nil && verb == "Here:"
                 if plain, st.pointed == 1 { overlay.eraseInk(drawnBefore: Date()) }   // showing something new clears the old marks
                 overlay.ink(plain ? .box : .circle, rect: e.frame, text: nil, color: nil, caption: plain ? nil : text)
@@ -1922,7 +1922,7 @@ final class Agent {
 
     /// A large answer label at the top centre of the main screen, under the status chip.
     func answerLabel(_ text: String) {
-        overlay.eraseInk(drawnBefore: Date())   // a new answer replaces the last one, like Skydive
+        overlay.eraseInk(drawnBefore: Date())   // a new answer replaces the last one
         DispatchQueue.main.async {
             let screen = NSScreen.screens.first
             let top = screen.map { $0.frame.maxY - $0.visibleFrame.maxY } ?? 32
@@ -1944,7 +1944,7 @@ final class Agent {
 
     /// Say it on screen, and out loud when talking back. Speech never holds up the next step.
     /// Swoop talking back: the words in the rounded box under the chip (white on a dark page, black on a light one), the
-    /// way Skydive answers in text, gone after a few seconds; out loud too when talking back is on.
+    /// way an answer is shown in text, gone after a few seconds; out loud too when talking back is on.
     func speak(_ text: String, _ st: RunState) {
         reply(text)
         if shouldTalk(st) { Speaker.shared.say(text) }
@@ -1966,7 +1966,7 @@ final class Agent {
 
     /// A sentence with several requests: a model lists the steps, then each runs in order, through the instant grammar
     /// when it can and the step model otherwise, always told the overall goal. Stops at the first step that fails.
-    /// Answer a question from the front window's text, the way Skydive does: a box on the source and a large label
+    /// Answer a question from the front window's text: a box on the source and a large label
     /// with the answer under it. Only drawing lines from the model are used; anything else is ignored.
     func runAnswer(_ text: String, _ st: RunState, look forced: Bool? = nil, seek: String? = nil, shape: InkShape? = nil) async -> String {
         overlay.message("Looking\u{2026}", style: .think, hold: 12)
@@ -2081,7 +2081,7 @@ final class Agent {
                     do { try await execute(run, st); shown += 1 } catch { continue }
                 }
             }
-            if shown >= 1 { break }   // one mark and one answer, like Skydive
+            if shown >= 1 { break }   // one mark and one answer
         }
         if shown == 0 {
             // Overheard talk the model passed on: stay quiet. A typed or addressed question says it found nothing.
@@ -2405,7 +2405,7 @@ final class Agent {
         try? await Task.sleep(nanoseconds: 300_000_000)
         await waitForPage(pid)
         guard latest else { return true }
-        // Skydive's way: the results show the channel's newest uploads under "Latest from <channel>"; the video pick
+        // The results show the channel's newest uploads under "Latest from <channel>"; the video pick
         // that follows takes the first one there. Results draw in pieces, so give the shelf a moment to appear.
         for _ in 0..<8 {
             if let s = AX.snapshot(pid: pid), Shelf.heading(in: s.elements.filter { s.inWebArea($0.id) }, channel: q) != nil {
@@ -2568,7 +2568,7 @@ final class Agent {
             } else {
                 c = looks
             }
-            // "Their latest video": the first one in the results' "Latest from <channel>" shelf, as Skydive picks it.
+            // "Their latest video": the first one in the results' "Latest from <channel>" shelf.
             if latest, let shelf = latestShelf(s, videos: c), !shelf.isEmpty { shelfPicked = true; return shelf }
         }
         return c.sorted { a, b in
@@ -2602,7 +2602,7 @@ final class Agent {
 
     /// The user asked for a send: "send it", "press enter", "submit".
     static func asksToSend(_ request: String) -> Bool {
-        // "ask ChatGPT …" is a question to send to the assistant.
+        // "ask Claude …" is a question to send to the assistant.
         if InstantParser.askAssistant(request) != nil { return true }
         let w = Set(Norm.text(request).split(separator: " ").map(String.init))
         return !w.isDisjoint(with: ["send", "sent", "enter", "return", "submit", "post", "publish"])
